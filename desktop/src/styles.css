@@ -1,0 +1,104 @@
+/* PhoneLoop — design tokens.
+   Native utility: system type, quiet greys, one "tape" red reserved for the replay (record, save,
+   crash) and one signal green for "connected". Everything else is ink on glass. */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ink: #17181b;
+  --ink-2: #5d6168;
+  --ink-3: #8c9098;
+  --line: rgba(23, 24, 27, 0.09);
+  --line-2: rgba(23, 24, 27, 0.16);
+  --fill: rgba(23, 24, 27, 0.05);
+  --fill-2: rgba(23, 24, 27, 0.09);
+  --on: #17181b;
+  --on-ink: #ffffff;
+  --tape: #e5484d;
+  --tape-soft: rgba(229, 72, 77, 0.12);
+  --tape-ink: #c22f35;
+  --signal: #2a9d63;
+  --ai: #6e56cf;
+  --window: #f5f6f7;
+  --card: #ffffff;
+  --radius: 10px;
+  --radius-s: 7px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ecedef;
+    --ink-2: #a4a8b0;
+    --ink-3: #7a7e86;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-2: rgba(255, 255, 255, 0.16);
+    --fill: rgba(255, 255, 255, 0.06);
+    --fill-2: rgba(255, 255, 255, 0.11);
+    --on: #ecedef;
+    --on-ink: #17181b;
+    --tape-soft: rgba(229, 72, 77, 0.18);
+    --tape-ink: #ff6b70;
+    --signal: #3dd68c;
+    --ai: #9e8cfc;
+    --window: #1b1c1f;
+    --card: #232428;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 13px/1.4 var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+svg.ic { width: 16px; height: 16px; stroke-width: 1.75; flex: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 12px; border: 0; border-radius: var(--radius-s);
+  background: var(--fill); color: var(--ink); cursor: default; white-space: nowrap;
+  transition: background .12s ease, transform .08s ease;
+}
+.btn:hover { background: var(--fill-2); }
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible, .tile:focus-visible, .row:focus-visible { outline: 2px solid var(--ai); outline-offset: 1px; }
+.btn.primary { background: var(--on); color: var(--on-ink); }
+.btn.primary:hover { opacity: .9; }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--fill); }
+.btn.icon { width: 30px; padding: 0; }
+.btn[disabled] { opacity: .45; }
+
+.kbd { font-size: 11px; color: inherit; opacity: .55; letter-spacing: .02em; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.dot.on { background: var(--signal); }
+.dot.rec { background: var(--tape); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.rec { animation: none; } * { transition: none !important; } }
+
+.src { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; flex: none; color: var(--ink-2); background: var(--fill); }
+.src svg { width: 12px; height: 12px; stroke-width: 2; }
+.src.computer { color: var(--ink); }
+.src.ai { color: var(--ai); background: color-mix(in srgb, var(--ai) 14%, transparent); }
+.src.crash { color: var(--tape-ink); background: var(--tape-soft); }
+.src.log { color: var(--tape-ink); }
+
+.scroll { overflow-y: auto; }
+.scroll::-webkit-scrollbar { width: 8px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(8px);
+  background: var(--on); color: var(--on-ink); padding: 7px 12px; border-radius: 8px;
+  font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>PhoneLoop demo</title>
+<!-- Dev-only stage for the demo recording (demo/record.mjs): the real main window and menu-bar popover,
+     running against the live app through the /dev bridge, laid out like a Mac desktop. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #1d1d1f; }
+  body { background: radial-gradient(1300px 800px at 28% 18%, #e4e9f2, #cfd6e4 55%, #bcc5d7); }
+  .menubar { position: absolute; inset: 0 0 auto 0; height: 28px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(24px);
+    display: flex; align-items: center; gap: 20px; padding: 0 16px; font-size: 13px; box-shadow: 0 .5px 0 rgba(0, 0, 0, .12); z-index: 5; }
+  .menubar b { font-weight: 700; }
+  .menubar .right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-variant-numeric: tabular-nums; }
+  .tray { width: 26px; height: 22px; border-radius: 5px; display: grid; place-items: center; transition: background .2s; }
+  .tray.on { background: rgba(0, 0, 0, .14); }
+  .tray img { width: 18px; height: 18px; }
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .22), 0 22px 60px rgba(20, 24, 40, .28); transition: opacity .3s ease, transform .3s ease; }
+  .win iframe { border: 0; width: 100%; height: 100%; display: block; }
+  /* Where Tauri puts the real traffic lights (lib.rs › traffic_light_position). */
+  .lights { position: absolute; left: 16px; top: 17px; display: flex; gap: 8px; z-index: 2; pointer-events: none; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .15); }
+  .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  #main { left: 40px; top: 44px; width: 1200px; height: 690px; }
+  #panel { right: 14px; top: 34px; width: 340px; height: 430px; border-radius: 14px; z-index: 4; transform-origin: 90% 0;
+    background: rgba(242, 243, 247, .82); backdrop-filter: blur(30px) saturate(1.4); }
+  .hidden { opacity: 0; transform: translateY(-6px) scale(.985); pointer-events: none; }
+  /* Under the window, big enough to read in a README at a glance. */
+  .caption { position: absolute; left: 50%; top: 750px; transform: translateX(-50%); z-index: 6; text-align: center;
+    background: rgba(18, 18, 22, .9); color: #fff; padding: 14px 30px 16px; border-radius: 18px; box-shadow: 0 14px 38px rgba(0, 0, 0, .28);
+    font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; transition: opacity .3s ease; }
+  .caption small { display: block; font-size: 21px; font-weight: 500; letter-spacing: -.005em; opacity: .78; margin-top: 6px; }
+  .caption:empty { opacity: 0; }
+  /* Last frame: the name and the promise. */
+  .endcard { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; text-align: center;
+    background: rgba(232, 236, 244, .78); backdrop-filter: blur(18px); transition: opacity .5s ease; }
+  .endcard.hidden { opacity: 0; transform: none; }
+  .endcard img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 14px 40px rgba(20, 24, 40, .25); }
+  .endcard h1 { margin: 22px 0 6px; font-size: 64px; font-weight: 800; letter-spacing: -.035em; }
+  .endcard p { margin: 0; font-size: 28px; font-weight: 500; color: #3a3d46; letter-spacing: -.01em; }
+  #cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 10; pointer-events: none;
+    transition: transform .55s cubic-bezier(.3, .7, .2, 1); filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .35)); }
+  .ripple { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; z-index: 9; pointer-events: none;
+    background: rgba(229, 72, 77, .35); animation: ripple .5s ease-out forwards; }
+  @keyframes ripple { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+</style>
+</head>
+<body>
+  <div class="menubar"><b></b><b>Code</b><span>File</span><span>Edit</span><span>View</span>
+    <div class="right"><span class="tray" id="tray"><img src="/src-tauri/icons/tray.png" alt="" /></span><span id="clock"></span></div></div>
+  <div class="win" id="main"><div class="lights"><i></i><i></i><i></i></div><iframe id="mainf" title="PhoneLoop"></iframe></div>
+  <div class="win hidden" id="panel"><iframe id="panelf" title="Menu-bar popover"></iframe></div>
+  <div class="caption" id="caption"></div>
+  <div class="endcard hidden" id="endcard"><div><img src="/src-tauri/icons/128x128@2x.png" alt="" /><h1 id="endt"></h1><p id="ends"></p></div></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.7-4.4 3 6.7 3-1.3-3-6.6h6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<script>
+  const q = new URLSearchParams(location.search);
+  const auth = `pltoken=${q.get("pltoken")}&plport=${q.get("plport") ?? 47800}`;
+  document.getElementById("mainf").src = `/app.html?view=${encodeURIComponent(q.get("view") ?? "phone")}&${auth}`;
+  const tick = () => (document.getElementById("clock").textContent = new Date().toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }));
+  tick(); setInterval(tick, 10000);
+
+  // Hooks for the recorder.
+  const cursor = document.getElementById("cursor");
+  window.demo = {
+    caption(title, sub = "") {
+      const el = document.getElementById("caption");
+      el.innerHTML = title ? `${title}${sub ? `<small>${sub}</small>` : ""}` : "";
+    },
+    move(x, y) { cursor.style.transform = `translate(${x - 4}px, ${y - 2}px)`; },
+    ripple(x, y) {
+      const r = document.createElement("div");
+      r.className = "ripple"; r.style.left = `${x}px`; r.style.top = `${y}px`;
+      document.body.appendChild(r); setTimeout(() => r.remove(), 600);
+    },
+    /** The popover opens under the tray icon, like the real one. */
+    showPanel() {
+      const f = document.getElementById("panelf");
+      if (!f.src) {
+        f.src = `/index.html?${auth}`;
+        // As tall as what it shows, like panel.ts › fit does for the real window.
+        f.addEventListener("load", () => setInterval(() => {
+          const h = f.contentDocument?.getElementById("app")?.scrollHeight;
+          if (h) document.getElementById("panel").style.height = `${h}px`;
+        }, 300));
+      }
+      document.getElementById("tray").classList.add("on");
+      document.getElementById("panel").classList.remove("hidden");
+    },
+    hidePanel() {
+      document.getElementById("tray").classList.remove("on");
+      document.getElementById("panel").classList.add("hidden");
+    },
+    endCard(title, sub) {
+      document.getElementById("endt").textContent = title;
+      document.getElementById("ends").textContent = sub;
+      this.caption("");
+      document.getElementById("cursor").style.opacity = "0";
+      document.getElementById("endcard").classList.remove("hidden");
+    },
+    trayAt() { const r = document.getElementById("tray").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; },
+  };
+  window.demo.move(1100, 700);
+</script>
+</body>
+</html>

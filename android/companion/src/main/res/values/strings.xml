@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhoneLoop</string>
+    <string name="tile_label">Mac link</string>
+    <string name="accessibility_description">Records taps, typing and screen changes so PhoneLoop on your computer can show what happened before a bug. Password fields are never recorded, only their length. Nothing leaves the phone except over the USB or Wi-Fi debugging link to your computer.</string>
+    <string name="tagline">Keeps this phone linked to your computer.</string>
+    <string name="status_accessibility">Accessibility on</string>
+    <string name="status_permission">Permission granted</string>
+    <string name="status_wifi_debugging">Wireless debugging on</string>
+    <string name="status_keep_connected">Keep connected</string>
+    <string name="setup_hint">Open PhoneLoop on your computer and click Set up phone</string>
+    <string name="turn_on">Turn on wireless debugging</string>
+    <string name="turn_off">Turn off wireless debugging</string>
+    <string name="notification_channel">Computer link</string>
+    <string name="notification_title">Connected to your computer</string>
+    <string name="notification_disconnect">Disconnect</string>
+</resources>
