@@ -1,0 +1,21 @@
+# Builds
+target/
+node_modules/
+desktop/dist/
+desktop/src-tauri/gen/schemas/
+desktop/demo/out/
+
+# Android (also android/.gitignore)
+.gradle/
+build/
+.kotlin/
+local.properties
+*.jks
+*.keystore
+
+# Editors and the OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.claude/

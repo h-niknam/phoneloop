@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Demo Shop</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_subtitle">Welcome back. Sign in to check out your order.</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="footer">A demo app for PhoneLoop</string>
+    <string name="checkout">Checkout</string>
+    <string name="item_name">Ceramic mug</string>
+    <string name="item_detail">Sand · 1 item</string>
+    <string name="total">Total</string>
+    <string name="price">$24.00</string>
+    <string name="promo_code">Promo code</string>
+    <string name="apply">Apply</string>
+    <string name="checking">Checking code…</string>
+    <string name="code_not_valid">Code not valid</string>
+    <string name="pay_now">Pay now</string>
+    <string name="paid">Paid</string>
+    <string name="paid_detail">$24.00 · Ceramic mug</string>
+    <string name="paid_thanks">Thanks for your order.</string>
+    <string name="done">Done</string>
+</resources>

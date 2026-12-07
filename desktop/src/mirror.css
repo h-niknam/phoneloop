@@ -1,0 +1,9 @@
+body.mirror { background: var(--window); overflow: hidden; }
+#app { height: 100vh; display: grid; grid-template-rows: 40px minmax(0, 1fr); }
+#view { min-height: 0; }
+.bar { display: flex; align-items: center; gap: 2px; padding: 0 8px 0 12px; border-bottom: 0.5px solid var(--line); }
+.bar.mac { padding-left: 78px; }
+.bar .title { font-weight: 600; font-size: 13px; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; pointer-events: none; }
+.bar .btn { height: 28px; }
+.bar .btn.rec { background: var(--tape); color: #fff; font-weight: 600; padding: 0 10px; }
+.bar .btn.rec:hover { background: #d93d42; }

@@ -1,0 +1,2 @@
+body.bugview { background: var(--window); overflow: hidden; }
+#app { height: 100vh; }

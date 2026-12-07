@@ -1,0 +1,81 @@
+body.panel { background: transparent; overflow: hidden; }
+/* As tall as its content: the window follows it (panel.ts › fit). */
+.shell {
+  position: relative; min-height: 340px; display: flex; flex-direction: column;
+  border-radius: 14px; overflow: hidden;
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+}
+
+/* Header: which phone */
+.dev { display: flex; align-items: center; gap: 4px; padding: 14px 10px 10px 16px; }
+.dev-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.dev-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-meta { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.banner {
+  margin: 0 12px 8px; padding: 9px 10px 9px 12px; border-radius: var(--radius);
+  background: var(--fill); display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2);
+}
+.banner b { color: var(--ink); font-weight: 600; }
+.banner .btn { height: 26px; padding: 0 10px; font-size: 12px; margin-left: auto; }
+
+/* The tape: always-on last minute */
+.tape { margin: 0 12px; padding: 12px; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 0.5px var(--line-2); }
+.tape-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+.tape-head .label { color: var(--ink); font-weight: 600; }
+.tape-head .num { margin-left: auto; }
+/* A ruler with a mark every 10 s; the part already held is a shade darker. */
+.strip { position: relative; height: 30px; border-radius: 6px; overflow: hidden;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 6 - 1px), var(--line) calc(100% / 6 - 1px) calc(100% / 6)), var(--fill); }
+.strip .held { position: absolute; top: 0; bottom: 0; right: 0; background: var(--fill); transition: width .8s linear; }
+.strip .tick { position: absolute; bottom: 5px; width: 2px; height: 10px; border-radius: 1px; background: var(--ink-3); transform: translateX(-1px); }
+.strip .tick.k-tap, .strip .tick.k-long_press { height: 12px; background: var(--ink-2); }
+.strip .tick.k-text, .strip .tick.k-paste { height: 16px; background: var(--ink); }
+.strip .tick.k-screen { height: 20px; width: 1px; background: var(--line-2); }
+.strip .tick.s-ai { background: var(--ai); }
+.strip .tick.s-log { background: var(--tape); opacity: .6; height: 8px; }
+.strip .tick.s-net { height: 7px; background: var(--ink-3); }
+.strip .tick.s-crash { background: var(--tape); height: 22px; width: 3px; }
+.strip .now { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: var(--tape); }
+.scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.save { width: 100%; height: 36px; margin-top: 10px; background: var(--tape); color: #fff; font-weight: 600; }
+.save:hover { background: #d93d42; }
+.save .kbd { opacity: .75; margin-left: 4px; font-weight: 500; }
+
+.actions { display: flex; gap: 6px; margin: 8px 12px 0; }
+.actions .btn { flex: 1 1 auto; padding: 0 8px; height: 34px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line-2); }
+.actions .btn:hover { background: var(--fill-2); }
+.actions .btn.recording { color: var(--tape-ink); background: var(--tape-soft); box-shadow: none; }
+.actions .btn.recording svg { fill: currentColor; }
+
+/* The latest saved bug: one click opens it in the window. */
+.lastbug { display: flex; align-items: center; gap: 9px; margin: 8px 12px 0; padding: 8px 10px; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: 0 0 0 0.5px var(--line-2); text-align: left; font-size: 12.5px; }
+.lastbug:hover { background: var(--fill-2); }
+.lastbug .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lastbug .t { font-size: 11px; color: var(--ink-3); }
+.lastbug:focus-visible { outline: 2px solid var(--ai); outline-offset: 1px; }
+
+/* No phone yet */
+.connect { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 26px 10px; text-align: center; }
+.connect h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 10px 0 4px; }
+.connect p { margin: 0; color: var(--ink-2); font-size: 12px; }
+.hero-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--fill); display: grid; place-items: center; }
+.hero-ic svg { width: 26px; height: 26px; stroke-width: 1.5; }
+.btn.wide { width: 100%; height: 34px; margin-top: 16px; }
+
+/* Footer: AI */
+.ai { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 12px 12px 12px 16px; font-size: 12px; color: var(--ink-2); }
+.ai svg { color: var(--ai); }
+.ai .who { color: var(--ink); }
+.ai .last { margin-left: auto; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.ai .btn { height: 26px; font-size: 12px; padding: 0 10px; margin-left: auto; }
+
+/* Small menu */
+.menu { position: absolute; top: 44px; right: 10px; min-width: 210px; background: var(--card); border-radius: 10px; padding: 5px; z-index: 6;
+  box-shadow: 0 0 0 0.5px var(--line-2), 0 10px 30px rgba(0,0,0,.18); display: none; }
+.menu.open { display: block; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 9px; border-radius: 6px; font-size: 12.5px; text-align: left; }
+.menu button:hover { background: var(--fill); }
+.menu hr { border: 0; height: 0.5px; background: var(--line-2); margin: 4px 6px; }
+.menu .cur { margin-left: auto; color: var(--signal); }
+.busy { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); background: var(--on); color: var(--on-ink); font-size: 12px; padding: 6px 11px; border-radius: 8px; z-index: 4; white-space: nowrap; }
